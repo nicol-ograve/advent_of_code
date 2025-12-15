@@ -7,7 +7,7 @@ class Machine(
     val requiredState: Array<Boolean>, val buttons: Array<Array<Int>>, val joltage: Array<Int>
 ) {
 
-    fun applyButton(state: Array<Boolean>, buttons: Array<Int>): Array<Boolean> {
+    fun applyLightsButton(state: Array<Boolean>, buttons: Array<Int>): Array<Boolean> {
         val newState = state.copyOf()
         buttons.forEach {
             newState[it] = !state[it]
@@ -15,8 +15,19 @@ class Machine(
         return newState
     }
 
-    fun minButtonPressCount(): Int {
-        val queue = mutableListOf(Step(0, Array(requiredState.size) { false }, 0))
+    fun applyJoltagesButton(state: Array<Int>, buttons: Array<Int>): Array<Int> {
+        val newState = state.copyOf()
+        buttons.forEach {
+            newState[it] = state[it] + 1
+            if (joltage[it] < newState[it]) {
+                return emptyArray()
+            }
+        }
+        return newState
+    }
+
+    fun minButtonPressCountForLights(): Int {
+        val queue = mutableListOf(LightsStep(0, Array(requiredState.size) { false }, 0))
         val minSteps = hashMapOf(Pair(0, 0))
 
         while (queue.isNotEmpty()) {
@@ -26,24 +37,63 @@ class Machine(
 
             val newSteps = steps + 1
             buttons.forEach {
-                val newState = applyButton(state, it)
-                val newIntValue = Converter.parseState(newState)
+                val newState = applyLightsButton(state, it)
+                val newIntValue = Converter.parseLightsState(newState)
 
                 val currentSteps = minSteps[newIntValue]
                 if (currentSteps == null || currentSteps > newSteps) {
                     minSteps[newIntValue] = newSteps
-                    queue.add(Step(newIntValue, newState, newSteps))
+                    queue.add(LightsStep(newIntValue, newState, newSteps))
                 }
             }
         }
-        return minSteps[Converter.parseState(requiredState)]!!
+        return minSteps[Converter.parseLightsState(requiredState)]!!
+    }
+
+    fun minButtonPressCountForJoltages(): Int {
+
+        val sortedButtons = buttons.sortedBy { it.size }.reversed()
+
+        return minPressionsForJ(joltage, sortedButtons)
+    }
+
+    fun minPressionsForJ(goals: Array<Int>, btns: List<Array<Int>>): Int {
+        if (goals.all { it == 0 }) {
+            return 0
+        }
+        if (btns.isEmpty()) {
+            return -1
+        }
+        val longestButton = btns.first()
+        val maxPressions = goals.filterIndexed { index, i -> longestButton.contains(index) }.min()
+
+        if (maxPressions == 0) {
+            return minPressionsForJ(goals, btns.takeLast(btns.size - 1))
+        }
+
+        var pressions = maxPressions
+        var result = 0
+        do {
+            val updatedGoals = goals.copyOf()
+            longestButton.forEach { updatedGoals[it] -= pressions }
+
+            result = minPressionsForJ(updatedGoals, btns.takeLast(btns.size - 1))
+            if (result < 0) {
+                pressions--
+            }
+            if (pressions <= 0) {
+                return minPressionsForJ(goals, btns.takeLast(btns.size - 1))
+            }
+        } while (result < 0)
+
+
+        return result + pressions
     }
 
 
     companion object {
         fun fromString(line: String): Machine {
             val parts = line.split(Regex("[\\[\\]{}]")).map { it.trim() }.filter { it.isNotEmpty() }
-
 
             return Machine(
                 parts[0].map { it == '#' }.toTypedArray(), parts[1].split(" ").map {
@@ -58,16 +108,29 @@ class Machine(
 
 private class Converter {
     companion object {
-        private val pows = Array(10) {
+        private val powersOf2 = Array(10) {
             2.0.pow(it).toInt()
         }
 
-        fun parseState(array: Array<Boolean>): Int {
+        private val powersOf10 = Array(10) {
+            10.0.pow(it).toLong()
+        }
+
+        fun parseLightsState(array: Array<Boolean>): Int {
             return array.foldIndexed(0) { index, sum, active ->
-                sum + if (active) pows[index] else 0
+                sum + if (active) powersOf2[index] else 0
+            }
+        }
+
+        fun parseJoltageState(array: Array<Int>): String {
+
+            return array.foldIndexed("") { index, sum, value ->
+//                sum + value * powersOf10[index]
+                sum + value.toString()
             }
         }
     }
 }
 
-class Step(val intValue: Int, val state: Array<Boolean>, val steps: Int) {}
+class LightsStep(val intValue: Int, val state: Array<Boolean>, val steps: Int) {}
+class JoltageStep(val longValue: String, val state: Array<Int>, val steps: Int) {}

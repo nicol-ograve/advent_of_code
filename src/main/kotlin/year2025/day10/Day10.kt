@@ -7,9 +7,11 @@ fun main() {
     val machines =
         getDataLinesWithYear(10, 2025, if (isDemo) arrayOf("demo") else emptyArray()).map(Machine::fromString)
 
-    val result = machines.map { it.minButtonPressCount() }.sumOf {
-        println(it)
-        it
+
+    val result = machines.sumOf {
+        val minimum = it.minButtonPressCountForJoltages()
+        println(minimum)
+        minimum
     }
 
     println(result)
