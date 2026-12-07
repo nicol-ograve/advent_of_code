@@ -67,6 +67,5 @@ class ThreeBitComputer(val registerValues: HashMap<ThreeBitRegister, Long>, val 
 
         }
 
-        return -1
     }
 }

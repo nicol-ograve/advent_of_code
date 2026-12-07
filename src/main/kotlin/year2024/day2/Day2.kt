@@ -32,19 +32,19 @@ fun valid(parts: List<Int>, dampenerEnabled: Boolean = false): Boolean {
             } else {
 
                 return valid(
-                    line.filterIndexed { index, item ->
+                    line.filterIndexed { index, _ ->
                         index != i - 1
                     },
                 ) || valid(
-                    line.filterIndexed { index, item ->
+                    line.filterIndexed { index, _ ->
                         index != i
                     },
                 ) || valid(
-                    line.filterIndexed { index, item ->
+                    line.filterIndexed { index, _ ->
                         index != 0
                     },
                 ) || valid(
-                    line.filterIndexed { index, item ->
+                    line.filterIndexed { index, _ ->
                         index != line.size - 1
                     },
                 )

@@ -60,14 +60,14 @@ class ReindeerRace(lines: List<String>) {
 
         while (paths.isNotEmpty()) {
             val path = paths.removeFirst()
-            val (cost, direction, point, points) = path
+            val (cost, dir, point, points) = path
 
-            nextDirections[direction]!!.forEach {
+            nextDirections[dir]!!.forEach {
                 var newCost = cost
                 val nextPoint = it.moveFrom(point)
                 val nextPointCost = minCosts[nextPoint]
 
-                newCost += if (it != direction) 1001 else 1
+                newCost += if (it != dir) 1001 else 1
 
 
                 if (matrix[nextPoint] == TerrainTile.Empty && (nextPointCost == null || nextPointCost + 1000 >= newCost)) {

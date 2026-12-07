@@ -52,37 +52,157 @@ class Machine(
 
     fun minButtonPressCountForJoltages(): Int {
 
-        val sortedButtons = buttons.sortedBy { it.size }.reversed()
+        val initialSortedButtons = buttons.sortedBy { it.size }.reversed().toMutableList()
+        var sortedButtons = mutableListOf<Array<Int>>()
+        var costs = joltage.toList().toTypedArray()
+        var totalPressions = 0
 
-        return minPressionsForJ(joltage, sortedButtons)
+        var firstButtonMaxPressions = initialSortedButtons.first().minOf { costs[it] }
+
+        var attempts = -1
+        do {
+            if (sortedButtons.isEmpty()) {
+                attempts++
+
+                if (attempts == firstButtonMaxPressions) {
+                    initialSortedButtons.removeFirst()
+                    firstButtonMaxPressions = initialSortedButtons.first().minOf { costs[it] }
+                    attempts = 0
+                }
+
+                sortedButtons = initialSortedButtons.toMutableList()
+                costs = joltage.toList().toTypedArray()
+                totalPressions = 0
+            }
+
+            val nextButton = sortedButtons.removeFirst()
+            val pressions = nextButton.minOf { costs[it] }
+            totalPressions += pressions
+
+            nextButton.forEach { costs[it] -= pressions }
+
+        } while (costs.any { it > 0 })
+
+        return totalPressions
     }
 
-    fun minPressionsForJ(goals: Array<Int>, btns: List<Array<Int>>): Int {
+    fun attempt2(): Int {
+
+        val joltages = joltage.mapIndexed { index, j ->
+            Joltage(
+                index,
+                buttons.mapIndexed { buttonIndex, _ -> buttonIndex }.filter { buttons[it].contains(index) }
+                    .sortedBy { buttons[it].size }.reversed().toTypedArray(),
+                joltage[index]
+            )
+        }.sortedBy { it.buttons.size }
+
+        val jMap = joltages.associateBy { it.index }
+        val costMap = joltages.associate { Pair(it.index, joltage[it.index]) }.toMutableMap()
+
+        return findJCombinations(joltages, jMap, costMap)
+
+    }
+
+    fun findJCombinations(joltages: List<Joltage>, jMap: Map<Int, Joltage>, costMap: MutableMap<Int, Int>): Int {
+        if (joltages.isEmpty()) {
+            return 0
+        }
+
+        val nextJ = joltages.first()
+        val totalPresses = costMap[nextJ.index]!!
+        val others = joltages.subList(1, joltages.size)
+
+        val buttonsPress = nextJ.buttons.mapIndexed { index, i ->
+            if (index == 0) totalPresses else 0
+        }.toTypedArray()
+
+        do {
+
+            var failed = false
+
+            nextJ.buttons.forEachIndexed { pressIndex, buttonIndex ->
+                val presses = buttonsPress[pressIndex]
+                buttons[buttonIndex].forEach { jIndex ->
+                    val newCost = costMap[jIndex]!! - presses
+                    costMap[jIndex] = newCost
+                    if (newCost < 0) {
+                        failed = true
+                    }
+                }
+            }
+
+            if (!failed) {
+                val result = findJCombinations(joltages.filter { costMap[it.index]!! > 0 }, jMap, costMap)
+                if (result >= 0) {
+                    return result + buttonsPress.sum()
+                }
+            }
+
+            nextJ.buttons.forEachIndexed { pressIndex, buttonIndex ->
+                val presses = buttonsPress[pressIndex]
+                buttons[buttonIndex].forEach { jIndex ->
+                    costMap[jIndex] = costMap[jIndex]!! + presses
+                }
+            }
+
+
+            val loop = nextButtonsCombination(buttonsPress)
+
+        } while (loop)
+
+        return -1
+
+    }
+
+    fun nextButtonsCombination(currentCombination: Array<Int>): Boolean {
+        currentCombination.forEachIndexed { index, _ ->
+            if (index == currentCombination.size - 1) {
+                return false
+            }
+            if (currentCombination[index] > 0) {
+                currentCombination[index]--
+                currentCombination[index + 1]++
+                return true
+            }
+        }
+        return false
+    }
+
+    fun firstSolution(): Int {
+        val sortedButtons = buttons.sortedBy { it.size * 10000 + it.minOf { j -> joltage[j] } }.reversed()
+
+        return minPressionsForJ(joltage, sortedButtons, 0)
+    }
+
+    fun minPressionsForJ(goals: Array<Int>, btns: List<Array<Int>>, btnIndex: Int): Int {
         if (goals.all { it == 0 }) {
             return 0
         }
-        if (btns.isEmpty()) {
+        if (btnIndex >= btns.size) {
             return -1
         }
-        val longestButton = btns.first()
-        val maxPressions = goals.filterIndexed { index, i -> longestButton.contains(index) }.min()
-
+        val longestButton = btns[btnIndex]
+        val maxPressions = longestButton.minOf { goals[it] }
+ 
         if (maxPressions == 0) {
-            return minPressionsForJ(goals, btns.takeLast(btns.size - 1))
+            return minPressionsForJ(goals, btns, btnIndex + 1)
         }
 
         var pressions = maxPressions
         var result = 0
         do {
-            val updatedGoals = goals.copyOf()
-            longestButton.forEach { updatedGoals[it] -= pressions }
+            longestButton.forEach { goals[it] -= pressions }
 
-            result = minPressionsForJ(updatedGoals, btns.takeLast(btns.size - 1))
+            result = minPressionsForJ(goals, btns, btnIndex + 1)
+            longestButton.forEach { goals[it] += pressions }
             if (result < 0) {
                 pressions--
             }
             if (pressions <= 0) {
-                return minPressionsForJ(goals, btns.takeLast(btns.size - 1))
+                val res = minPressionsForJ(goals, btns, btnIndex + 1)
+                longestButton.forEach { goals[it] += pressions }
+                return res
             }
         } while (result < 0)
 
@@ -134,3 +254,5 @@ private class Converter {
 
 class LightsStep(val intValue: Int, val state: Array<Boolean>, val steps: Int) {}
 class JoltageStep(val longValue: String, val state: Array<Int>, val steps: Int) {}
+
+class Joltage(val index: Int, val buttons: Array<Int>, val totalCost: Int)

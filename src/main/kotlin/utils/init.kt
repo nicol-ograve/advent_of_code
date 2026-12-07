@@ -5,7 +5,7 @@ import java.nio.file.Paths
 
 
 fun main() {
-    createPackagesForDay(11, 2025)
+    createPackagesForDay(4, 2026)
 }
 
 fun createPackagesForDay(day: Int, year: Int? = null) {

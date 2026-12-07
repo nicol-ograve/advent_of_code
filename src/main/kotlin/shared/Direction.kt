@@ -13,8 +13,8 @@ object Up : Direction {
         return startPoint.copy(y = startPoint.y - times)
     }
 
-    override fun canTravelFrom(startPoint: Point, endPoint: Point): Boolean {
-        return startPoint.x == endPoint.x && startPoint.y >= endPoint.y
+    override fun canTravelFrom(currentPosition: Point, startPoint: Point): Boolean {
+        return currentPosition.x == startPoint.x && currentPosition.y >= startPoint.y
     }
 
     override val reversed: Direction
@@ -32,8 +32,8 @@ object Down : Direction {
     }
 
 
-    override fun canTravelFrom(startPoint: Point, endPoint: Point): Boolean {
-        return startPoint.x == endPoint.x && startPoint.y <= endPoint.y
+    override fun canTravelFrom(currentPosition: Point, startPoint: Point): Boolean {
+        return currentPosition.x == startPoint.x && currentPosition.y <= startPoint.y
     }
 
     override val reversed: Direction
@@ -49,8 +49,8 @@ object Left : Direction {
         return startPoint.copy(x = startPoint.x - times)
     }
 
-    override fun canTravelFrom(startPoint: Point, endPoint: Point): Boolean {
-        return startPoint.y == endPoint.y && startPoint.x >= endPoint.x
+    override fun canTravelFrom(currentPosition: Point, startPoint: Point): Boolean {
+        return currentPosition.y == startPoint.y && currentPosition.x >= startPoint.x
     }
 
     override val reversed: Direction
@@ -66,8 +66,8 @@ object Right : Direction {
         return startPoint.copy(x = startPoint.x + times)
     }
 
-    override fun canTravelFrom(startPoint: Point, endPoint: Point): Boolean {
-        return startPoint.y == endPoint.y && startPoint.x <= endPoint.x
+    override fun canTravelFrom(currentPosition: Point, startPoint: Point): Boolean {
+        return currentPosition.y == startPoint.y && currentPosition.x <= startPoint.x
     }
 
     override val reversed: Direction

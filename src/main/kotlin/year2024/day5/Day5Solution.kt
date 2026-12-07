@@ -50,7 +50,7 @@ class Day5Solution(val input: Day5Input) {
 
 
             val copy = it.toList().toTypedArray()
-            sorted.forEachIndexed { index, item ->
+            sorted.forEachIndexed { index, _ ->
                 copy[items[index]] = it[sorted[index]]
             }
 

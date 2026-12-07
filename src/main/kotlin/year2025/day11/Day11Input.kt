@@ -5,7 +5,6 @@ fun parseInput(lines: List<String>): Device {
     val devicesMap = devices.associateBy { it.label }.toMutableMap()
     devicesMap["out"] = Device("out", emptySet())
 
-    var a = 0
     lines.forEach {
         val parts = it.split(":")
         val device = devicesMap[parts[0]]!!
@@ -15,6 +14,6 @@ fun parseInput(lines: List<String>): Device {
         }.toSet()
     }
 
-    return devicesMap["you"]!!
+    return devicesMap["svr"]!!
 
 }

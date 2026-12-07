@@ -67,8 +67,6 @@ class DiskDefragment(
 
         var result = 0L
 
-        var i = 0
-
         for (i in disk.indices)
             if (disk[i] != null) {
                 result += disk[i]!! * i

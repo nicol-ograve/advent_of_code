@@ -11,12 +11,12 @@ class Day8Solution(val input: Day8Input) {
     fun solve(): Int {
         result.clear()
         input.symbolsPositions.keys.forEach {
-            findAntinodes(it, input.symbolsPositions[it]!!)
+            findAntinodes(input.symbolsPositions[it]!!)
         }
         return result.size
     }
 
-    fun findAntinodes(symbol: Char, antennas: List<Point>) {
+    fun findAntinodes(antennas: List<Point>) {
 
 
         for (i in 0 until antennas.size - 1) {
@@ -53,7 +53,7 @@ class Day8Solution(val input: Day8Input) {
 
     }
 
-    private fun findAntinodesWithoutRepetition(symbol: Char, antennas: List<Point>) {
+    private fun findAntinodesWithoutRepetition(antennas: List<Point>) {
 
 
         for (i in 0 until antennas.size - 1) {

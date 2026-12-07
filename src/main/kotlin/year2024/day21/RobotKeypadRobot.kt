@@ -78,7 +78,7 @@ class RobotKeypadRobot {
 
 
         commands.map { command ->
-            val (horizontalCommands, verticalCommands, initialAxis) = command
+            val (_, _, _) = command
             sortCommands(command) + DoorKeyCommand.A
 
         }.forEach { list ->

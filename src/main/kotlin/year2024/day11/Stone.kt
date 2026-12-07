@@ -70,10 +70,10 @@ class Stone private constructor(initialValue: Long, val onSplit: () -> Unit) {
             }
         } else {
             result = children.sumOf {
-                val result = it.stone.blink(it.blinksCount - 1)
+                val blinks = it.stone.blink(it.blinksCount - 1)
                 it.blinksCount++
 
-                result
+                blinks
             }
         }
 

@@ -5,14 +5,14 @@ import shared.checkers.StringCharCheckResult.*
 class NumberPartChecker(private val termination: Char) : StringPartChecker<Int> {
     private var currentValue = ""
 
-    override fun checkNextChar(nextChar: Char): StringCharCheckResult<Int> {
+    override fun checkNextChar(char: Char): StringCharCheckResult<Int> {
 
-        if (nextChar == termination && currentValue.isNotEmpty()) {
+        if (char == termination && currentValue.isNotEmpty()) {
             return PartCompleted(currentValue.toInt())
         }
 
-        if (nextChar.isDigit()) {
-            currentValue += nextChar
+        if (char.isDigit()) {
+            currentValue += char
             return CharValid
         }
 

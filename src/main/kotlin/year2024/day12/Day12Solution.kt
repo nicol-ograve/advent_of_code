@@ -59,14 +59,14 @@ class Day12Solution(private val matrix: Matrix<Char>) {
 
         }
 
-        val sides = calculatePerimeterSides(boundaries.toMutableList(), regionChar)
+        val sides = calculatePerimeterSides(boundaries.toMutableList())
 
         return sides * area
 
     }
 }
 
-private fun calculatePerimeterSides(boundaries: MutableList<PerimeterBoundary>, char: Char): Int {
+private fun calculatePerimeterSides(boundaries: MutableList<PerimeterBoundary>): Int {
     var sides = 0
 
     while (boundaries.isNotEmpty()) {

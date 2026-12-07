@@ -4,7 +4,7 @@ class Day13Solution(val input: Day13Input) {
 
     fun solve(): Long {
 
-        return input.configurations.mapIndexedNotNull { index, it ->
+        return input.configurations.mapIndexedNotNull { _, it ->
 
             solveEquation(it)
 

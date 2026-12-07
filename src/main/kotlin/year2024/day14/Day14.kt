@@ -93,16 +93,4 @@ fun checkEasterEgg(matrix: Matrix<Int>): Boolean {
         }
     }
     return false
-
-    for (r in rows - 1 downTo 0) {
-        val gap = rows - r - 1
-        for (c in gap until columns - gap) {
-            val point = Point(c, r)
-            if (matrix[point] != 1) {
-                return false
-            }
-        }
-
-    }
-    return true
 }
