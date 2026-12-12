@@ -1,5 +1,6 @@
 package shared
 
+import year2024.day5.Day5Input
 import java.lang.Integer.min
 import kotlin.math.max
 
@@ -20,6 +21,12 @@ data class Point(val x: Int, val y: Int) {
     }
 
     operator fun plus(offset: Point): Point = Point(offset.x + x, offset.y + y)
+
+    companion object {
+        fun fromString(input: String): Point {
+            return input.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
+        }
+    }
 }
 
 fun pointsBetween(start: Point, end: Point): List<Point> {
